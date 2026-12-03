@@ -3,10 +3,11 @@
 ## 📝 CHANGELOG & REVISION HISTORY
 | Ngày | Người thực hiện | Tóm tắt thay đổi | Vị trí thay đổi |
 | :--- | :--- | :--- | :--- |
+| 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Viết lại mục 3 theo R0-7: tên nhánh cá nhân, quy trình 8 bước tới merge, bật bảo vệ `main`, agent kiểm tra nhánh; mục 5 rút gọn trỏ về 3.2; mục 6 thêm lỗi commit nhầm `main` và push sau rebase | Mục 3, 5, 6 |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Thêm mục 6: xử lý lỗi push GH007 (lộ email riêng), đặt email noreply cho repo trước khi commit | Mục 4 (bước 0), mục 6 (mới) |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Tạo file: cấu trúc folder chuẩn và nơi đặt file mới, quy ước commit (type/scope theo folder), branch, chuỗi 7 commit dựng repo raw, quy trình hằng ngày | Toàn bộ file (mới) |
 
-> Luật ràng buộc nằm ở [CONSTITUTION.md](../CONSTITUTION.md) (**STRUCT-01 → 03**, **ENG-05**, **SEC-03**). File này là hướng dẫn thao tác chi tiết; nếu hai bên mâu thuẫn thì CONSTITUTION thắng.
+> Luật ràng buộc nằm ở [CONSTITUTION.md](../CONSTITUTION.md) (**R0-7**, **STRUCT-01 → 03**, **ENG-05**, **SEC-03**). File này là hướng dẫn thao tác chi tiết; nếu hai bên mâu thuẫn thì CONSTITUTION thắng.
 
 ## 1. Cấu trúc folder chuẩn (raw)
 
@@ -94,16 +95,77 @@ Quy tắc:
 3. Commit kèm cập nhật `spec.md` (WORK LOG) của folder đó (R0-4), không tách thành commit riêng.
 4. Email tác giả dùng noreply GitHub. Không commit file trong SEC-03; kiểm tra bằng `git diff --cached --name-only` trước mỗi commit.
 
-## 3. Branch
+## 3. Nhánh cá nhân và merge vào `main` (R0-7)
 
-| Branch | Dùng cho |
+### 3.1 Đặt tên nhánh
+```
+<github-username>/<type>/<scope>-<mô-tả-ngắn>
+```
+Toàn chữ thường, dùng gạch nối, không dấu. `type` và `scope` giống quy ước commit (mục 2).
+
+| Ví dụ | Dùng cho |
 | :--- | :--- |
-| `main` | luôn chạy được, CI xanh |
-| `feat/<scope>-<tên>` | chức năng mới, ví dụ `feat/backend-gate-a-gt` |
-| `fix/<scope>-<tên>` | sửa lỗi |
-| `docs/<tên>` | chỉ tài liệu |
+| `namhocfpt/feat/backend-gate-a-gt` | NamhocFPT thêm nạp ground truth ở Cổng A |
+| `namhocfpt/fix/pipeline-gate-c-recovered` | NamhocFPT sửa lỗi Cổng C |
+| `<username>/feat/frontend-mask-canvas` | thành viên khác làm `MaskCanvas` |
+| `<username>/docs/readme-backend` | chỉ sửa tài liệu |
 
-Làm trên branch, mở PR vào `main`, CI xanh rồi mới merge. Agent không tự push hay merge khi chưa được yêu cầu (ENG-05).
+| Nhánh | Quy định |
+| :--- | :--- |
+| `main` | **Không commit/push trực tiếp.** Chỉ nhận merge qua Pull Request. Luôn chạy được, CI xanh. |
+| `<username>/…` | Nhánh cá nhân; chỉ chủ nhánh commit. Người khác muốn sửa phải được chủ nhánh cho phép. |
+
+### 3.2 Quy trình một task (từ tạo nhánh tới merge)
+
+```powershell
+# 1) Bắt đầu từ main mới nhất
+git switch main
+git pull
+
+# 2) Tạo nhánh cá nhân cho task
+git switch -c namhocfpt/feat/backend-gate-a-gt
+
+# 3) Code + test + cập nhật spec.md (WORK LOG) + README nếu cần, rồi commit (có thể nhiều commit)
+git branch --show-current            # chắc chắn KHÔNG phải main
+git status
+git diff --cached --name-only        # đối chiếu SEC-03
+git add backend
+git commit -m "feat(backend/gate-a): load ground truth into gt_objects on upload"
+
+# 4) Trước khi mở PR: cập nhật theo main, xử lý conflict, chạy lại test
+git fetch origin
+git rebase origin/main               # có conflict: sửa file → git add <file> → git rebase --continue
+#   (chạy lại test của folder: pytest -q / npm run build)
+
+# 5) Đẩy nhánh lên GitHub
+git push -u origin namhocfpt/feat/backend-gate-a-gt
+#   (nhánh đã push trước đó rồi rebase thì đẩy lại bằng: git push --force-with-lease)
+```
+
+6) Trên GitHub: **Compare & pull request**, base `main` ← nhánh của bạn. Mô tả PR gồm: làm gì, folder nào, test nào đã chạy, link dòng WORK LOG.
+
+7) Chỉ merge khi đủ **4 điều kiện**: nhánh đã cập nhật theo `main` · CI xanh · `spec.md`/README đã cập nhật · không có file SEC-03. Bấm **Squash and merge**, đặt tiêu đề theo mục 2, rồi **Delete branch**.
+
+8) Dọn local:
+```powershell
+git switch main
+git pull
+git branch -d namhocfpt/feat/backend-gate-a-gt
+```
+
+### 3.3 Bật bảo vệ `main` trên GitHub (làm một lần, chủ repo)
+Vào **Settings → Branches → Add branch protection rule** (hoặc **Rules → Rulesets**), pattern `main`, bật các mục:
+- **Require a pull request before merging**
+- **Require status checks to pass** → chọn các job CI `backend`, `pipeline`, `frontend`
+- **Require branches to be up to date before merging**
+- **Block force pushes** và không cho xoá nhánh `main`
+
+Với repo private trên gói GitHub Free, có thể không bật được bảo vệ nhánh; khi đó R0-7 vẫn bắt buộc và mỗi người tự tuân thủ.
+
+### 3.4 Agent làm việc với nhánh
+- Việc đầu tiên trước khi sửa file: `git branch --show-current`.
+- Đang ở `main` hoặc nhánh của người khác thì **dừng**, đề xuất tên nhánh và chờ người yêu cầu đồng ý rồi mới tạo.
+- Agent không tự push, tự mở PR hay tự merge khi chưa được yêu cầu; ghi tên nhánh vào cột "Ghi chú cho phiên sau" của WORK LOG.
 
 ## 4. Dựng repo raw lần đầu (chuỗi 7 commit)
 
@@ -166,19 +228,21 @@ macOS/Linux: dùng đúng các lệnh `git` ở trên, riêng lệnh kiểm tra 
 
 ## 5. Quy trình hằng ngày
 
-```powershell
-git switch main; git pull
-git switch -c feat/backend-gate-a-gt
-# ... sửa code + test + cập nhật backend/spec.md (WORK LOG) + README nếu cần (DOC-05)
-git status
-git diff --cached --name-only       # đối chiếu SEC-03
-git add backend
-git commit -m "feat(backend/gate-a): load ground truth into gt_objects on upload"
-git push -u origin feat/backend-gate-a-gt
-# mở Pull Request vào main → CI xanh → merge
-```
+Làm theo **mục 3.2**. Tóm tắt: `git switch main` → `git pull` → `git switch -c <username>/<type>/<scope>-<mô-tả>` → code, test, ghi log → commit → `git rebase origin/main` → push nhánh → Pull Request → đủ 4 điều kiện → Squash and merge → xoá nhánh.
 
 ## 6. Lỗi thường gặp khi push
+
+### Lỡ commit lên `main` ở máy local (chưa push)
+```powershell
+git switch -c <username>/<type>/<scope>-<mô-tả>   # đưa các commit sang nhánh mới
+git switch main
+git reset --hard origin/main                      # trả main local về giống GitHub
+git switch <username>/<type>/<scope>-<mô-tả>      # làm tiếp trên nhánh
+```
+`reset --hard` chỉ an toàn khi đã tạo nhánh ở dòng đầu; agent phải xin phép trước khi chạy (DATA-03).
+
+### `rejected ... (non-fast-forward)` khi push nhánh sau khi rebase
+Dùng `git push --force-with-lease`, **chỉ** trên nhánh cá nhân của mình, không bao giờ trên `main`.
 
 ### GH007: `Your push would publish a private email address`
 Commit đang mang email thật, thường lấy từ `git config --global`, trong khi GitHub bật chế độ bảo vệ email riêng tư. **Không tắt chế độ bảo vệ.** Thay vào đó, đặt email noreply cho repo rồi ghi lại tác giả các commit **chưa push**:
