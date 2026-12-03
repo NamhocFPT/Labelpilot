@@ -3,6 +3,7 @@
 ## 📝 CHANGELOG & REVISION HISTORY
 | Ngày | Người thực hiện | Tóm tắt thay đổi | Vị trí thay đổi |
 | :--- | :--- | :--- | :--- |
+| 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Thêm log bổ sung mục 6 (GH007) cho git-workflow.md | Mục WORK LOG |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Thêm dòng WORK LOG đính chính hash commit scaffold (lịch sử dựng lại thành chuỗi commit raw) | Mục WORK LOG |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Thêm log cập nhật `docs/README.md` | Mục 4 |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Tạo spec.md: Owner, danh mục tài liệu + trạng thái đồng bộ với code, quy tắc ADR, WORK LOG | Toàn bộ file (mới) |
@@ -39,3 +40,4 @@
 | 2026-12-03 | NamhocFPT | Claude agent | Cập nhật `docs/README.md`: thêm CHANGELOG, `spec.md`, link Hiến pháp | `docs/README.md` | — | — | — |
 | 2026-12-03 | NamhocFPT | Claude agent | Đính chính: lịch sử git dựng lại thành 7 commit raw theo `docs/git-workflow.md` mục 4; hash `e717514` ở các dòng trên không còn trên GitHub | — | — | — | Tra commit thật bằng `git log --oneline -- docs/` |
 | 2026-12-03 | NamhocFPT | Claude agent | Tạo `docs/git-workflow.md` (cấu trúc folder, đặt file mới, quy ước commit/branch, chuỗi 7 commit raw, quy trình hằng ngày) | `docs/git-workflow.md` | Chạy thử chuỗi lệnh dựng repo trên bản sao (Linux) | — | Đã thêm vào bảng mục 2 |
+| 2026-12-03 | NamhocFPT | Claude agent | `git-workflow.md`: thêm bước đặt email noreply và mục 6 xử lý lỗi GH007 | `docs/git-workflow.md` | Đối chiếu: 7 commit local mang email gmail riêng → nguyên nhân bị chặn | — | Commit dựng raw phải được ghi lại tác giả bằng `rebase --exec ... --reset-author` trước khi push |

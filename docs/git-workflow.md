@@ -3,6 +3,7 @@
 ## 📝 CHANGELOG & REVISION HISTORY
 | Ngày | Người thực hiện | Tóm tắt thay đổi | Vị trí thay đổi |
 | :--- | :--- | :--- | :--- |
+| 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Thêm mục 6: xử lý lỗi push GH007 (lộ email riêng), đặt email noreply cho repo trước khi commit | Mục 4 (bước 0), mục 6 (mới) |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Tạo file: cấu trúc folder chuẩn và nơi đặt file mới, quy ước commit (type/scope theo folder), branch, chuỗi 7 commit dựng repo raw, quy trình hằng ngày | Toàn bộ file (mới) |
 
 > Luật ràng buộc nằm ở [CONSTITUTION.md](../CONSTITUTION.md) (**STRUCT-01 → 03**, **ENG-05**, **SEC-03**). File này là hướng dẫn thao tác chi tiết; nếu hai bên mâu thuẫn thì CONSTITUTION thắng.
@@ -120,6 +121,7 @@ Chỉ làm khi repo **chưa push lần nào** (lệnh `git branch -r` trả về
 
 Windows PowerShell, chạy **từ thư mục gốc repo**:
 ```powershell
+git config user.email "187205486+NamhocFPT@users.noreply.github.com"   # BẮT BUỘC: email noreply (xem mục 6)
 git branch -r                       # phải rỗng (chưa push)
 git branch backup-scaffold          # giữ bản cũ phòng khi cần quay lại
 git update-ref -d HEAD              # bỏ commit cũ; file trên đĩa KHÔNG đổi
@@ -175,3 +177,18 @@ git commit -m "feat(backend/gate-a): load ground truth into gt_objects on upload
 git push -u origin feat/backend-gate-a-gt
 # mở Pull Request vào main → CI xanh → merge
 ```
+
+## 6. Lỗi thường gặp khi push
+
+### GH007: `Your push would publish a private email address`
+Commit đang mang email thật, thường lấy từ `git config --global`, trong khi GitHub bật chế độ bảo vệ email riêng tư. **Không tắt chế độ bảo vệ.** Thay vào đó, đặt email noreply cho repo rồi ghi lại tác giả các commit **chưa push**:
+
+```powershell
+git config user.email "<id>+<username>@users.noreply.github.com"   # lấy ở github.com/settings/emails
+git rebase --root --exec "git commit --amend --no-edit --reset-author"   # khi chưa có commit nào trên GitHub
+# hoặc chỉ các commit chưa push:  git rebase origin/main --exec "git commit --amend --no-edit --reset-author"
+git log --format="%h %ae %s"        # mọi dòng phải là ...@users.noreply.github.com
+git push -u origin main
+```
+Mỗi thành viên nên đặt email noreply ngay từ đầu, cho repo này hoặc cho cả máy (`git config --global user.email ...`).
+
