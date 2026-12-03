@@ -3,6 +3,8 @@
 ## 📝 CHANGELOG & REVISION HISTORY
 | Ngày | Người thực hiện | Tóm tắt thay đổi | Vị trí thay đổi |
 | :--- | :--- | :--- | :--- |
+| 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | v1.6.0 — Đưa SRS (`docs/srs/`) + `docs/project-context.md` vào thứ bậc tài liệu và danh sách bắt buộc đọc R0-1; R0-2 yêu cầu mọi task gắn mã FR/NFR; mở rộng ngoại lệ R0-7 thành "giai đoạn dựng repo raw" (kết thúc khi code FR đầu tiên) | Khối thông tin đầu file, R0-1, R0-2, R0-7 |
+| 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | v1.5.0 — Thêm R0-7: code trên nhánh cá nhân `<username>/<type>/<scope>-<mô-tả>`, cấm commit/push thẳng lên `main`, agent phải kiểm tra nhánh trước khi sửa file, 4 điều kiện merge qua PR (Squash and merge); ENG-05 trỏ về R0-7 | Tầng R0 (R0-7 mới), ENG-05, checklist R0 |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | v1.4.0 — Viết rõ ENG-05 (type/scope theo folder, branch, ngôn ngữ mô tả); thêm Tầng 3A cấu trúc folder STRUCT-01 → 03; dẫn chiếu `docs/git-workflow.md` | Tầng 3 (ENG-05), Tầng 3A (mới) |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | v1.3.0 — Thêm SEC-03: danh mục file bảo mật/dữ liệu cấm push (9 nhóm), kiểm tra trước commit, quy định notebook, xử lý khi lỡ push; mở rộng SEC-01; DATA-01 trỏ về SEC-03 | Tầng 1 (SEC-01, SEC-03 mới, DATA-01), checklist T1 |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | v1.2.0 — Thêm ENG-08 và Tầng 3B chuẩn README (DOC-01 → DOC-05): README gốc mô tả cấu trúc + chức năng; README từng folder có lệnh cài thư viện, biến môi trường, khởi động, test, deploy cho Windows và macOS/Linux | Tầng 3 (ENG-08), Tầng 3B (mới), checklist T3 |
@@ -10,11 +12,11 @@
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Ban hành Hiến pháp v1.0: 6 Luật Tối Thượng (R0), Tầng 1 luật cứng, Tầng 2 ràng buộc kiến trúc, Tầng 3 chuẩn kỹ thuật, quy trình tự kiểm và báo vi phạm | Toàn bộ file (mới) |
 
 ```
-Version:        1.4.0
+Version:        1.6.0
 Trạng thái:     LOCKED
 Phạm vi:        TOÀN BỘ repo — backend/, frontend/, pipeline/, shared/, docs/, .github/ và mọi file gốc
 Áp dụng cho:    MỌI AI agent (Claude Code, Cursor, Copilot, Codex, Cline...) và MỌI thành viên
-Thứ bậc:        CONSTITUTION > docs/adr > docs/*.md > shared/constants.json > <folder>/spec.md > README > code
+Thứ bậc:        CONSTITUTION > docs/srs (yêu cầu) > docs/adr > docs/project-context.md > docs/*.md > shared/constants.json > <folder>/spec.md > README > code
 Sửa đổi:        Chỉ khi cả nhóm đồng ý; tăng version và ghi CHANGELOG. Agent KHÔNG được tự sửa file này.
 Ngoại lệ:       Chỉ cấp cho Tầng 2 và Tầng 3, phải ghi lý do vào WORK LOG. Tầng R0 và Tầng 1 không có ngoại lệ.
 ```
@@ -29,12 +31,14 @@ Từ khoá nghĩa vụ: **SHALL / PHẢI** = bắt buộc (thiếu là vi phạm
 Trước bất kỳ việc gì (lên plan, sinh code, sửa code, viết test, sửa tài liệu), agent **PHẢI** đọc theo thứ tự:
 1. `CONSTITUTION.md` (file này).
 2. `AGENTS.md` (hoặc `CLAUDE.md`; hai file trỏ về cùng một nội dung).
-3. `spec.md` của **mọi folder sẽ chạm tới** (`backend/spec.md`, `frontend/spec.md`, `pipeline/spec.md`, `shared/spec.md`, `docs/spec.md`). Đọc tối thiểu: bảng Owner, Bản đồ trạng thái, 10 dòng WORK LOG gần nhất.
+3. `docs/project-context.md` (bối cảnh, phạm vi, trạng thái, con số nghiệp vụ, điểm lệch G1–G12) và **đúng file module** trong `docs/srs/` chứa mã FR của task.
+4. `spec.md` của **mọi folder sẽ chạm tới** (`backend/spec.md`, `frontend/spec.md`, `pipeline/spec.md`, `shared/spec.md`, `docs/spec.md`). Đọc tối thiểu: bảng Owner, Bản đồ trạng thái, 10 dòng WORK LOG gần nhất.
 
 Chưa đọc đủ thì agent **KHÔNG ĐƯỢC** suy đoán cấu trúc dự án, tên hàm, schema hay ngưỡng.
 
 ### [R0-2] TUYỆT ĐỐI TUÂN THỦ CONTEXT DỰ ÁN
 - Agent **PHẢI** làm đúng phạm vi đã mô tả trong `docs/architecture.md`, `docs/qc-gates.md`, `docs/data-model.md`, `docs/api.md` và các ADR trong `docs/adr/`.
+- Mọi task code **PHẢI** gắn với mã yêu cầu trong `docs/srs/` (FR-…, NFR-…, hoặc EXT-… khi được chỉ định rõ) và làm đúng khung FR: Luồng chính, A, E, P/N thành test, Tiêu chí chấp nhận (`docs/project-context.md` mục 9). Task không có mã thì hỏi.
 - Agent **KHÔNG ĐƯỢC** tự ý mở rộng scope: không tự thêm tính năng, màn hình, endpoint, bảng/cột DB, model AI, lớp đối tượng, cổng QC, dịch vụ hạ tầng hay thư viện mới nếu yêu cầu không nói rõ.
 - Agent **KHÔNG ĐƯỢC** đổi tech stack (mục Tầng 1 · STACK).
 - Khi yêu cầu mâu thuẫn với tài liệu, hoặc tài liệu mâu thuẫn với code, agent **PHẢI** dừng lại, chỉ ra chỗ lệch (file, dòng) và hỏi người yêu cầu. **Không** mặc định code hiện tại là đúng, cũng **không** tự chọn một bên.
@@ -64,6 +68,22 @@ Mọi thay đổi ở **mọi** file `.md` (gồm `CONSTITUTION.md`, `AGENTS.md`
 
 ### [R0-6] LỜI MỞ ĐẦU BẮT BUỘC
 Mọi phản hồi agent gửi cho người dùng **PHẢI** bắt đầu chính xác bằng `[Xin Chào Thiếu Chủ]`, không có ký tự, emoji hay nội dung nào phía trước. Quy tắc này có ưu tiên cao nhất về định dạng giao tiếp.
+
+### [R0-7] CODE TRÊN NHÁNH CÁ NHÂN, CHỈ VÀO `main` QUA MERGE
+- **Không ai** (người hay agent) được commit hoặc push trực tiếp lên `main`. `main` chỉ nhận thay đổi qua **Pull Request** đã đủ điều kiện merge.
+- Mỗi người làm trên **nhánh của chính mình**, đặt tên theo mẫu
+  `<github-username>/<type>/<scope>-<mô-tả-ngắn>`, toàn chữ thường, dùng gạch nối; ví dụ `namhocfpt/feat/backend-gate-a-gt`. `type` và `scope` giống quy ước commit (ENG-05).
+- **Mỗi task một nhánh**, tạo từ `main` mới nhất. Không làm hai task không liên quan trên cùng một nhánh. **Không** commit hay push lên nhánh có tiền tố username của người khác, trừ khi chủ nhánh cho phép trong phiên (ghi vào WORK LOG).
+- **Agent PHẢI kiểm tra nhánh trước khi sửa bất kỳ file nào:** chạy `git branch --show-current`.
+  - Đang ở `main` hoặc ở nhánh của người khác: **dừng lại, chưa ghi file**. Đề xuất tên nhánh theo mẫu trên cho người yêu cầu; được đồng ý thì `git switch main`, `git pull`, rồi `git switch -c <nhánh>`.
+  - Đang ở nhánh của người yêu cầu nhưng nhánh đó dành cho task khác: hỏi người yêu cầu nên tạo nhánh mới hay tiếp tục trên nhánh cũ.
+- **Điều kiện merge vào `main`** (đủ cả 4):
+  1. Nhánh đã cập nhật theo `main` mới nhất (`git pull --rebase origin main` hoặc merge `main` vào nhánh) và xử lý xong conflict.
+  2. CI xanh (lint + test + build).
+  3. `spec.md` (WORK LOG) và README liên quan đã cập nhật trong nhánh (R0-4, DOC-05).
+  4. Không có file thuộc SEC-03 trong diff của PR.
+- Merge bằng **Pull Request trên GitHub**, kiểu **Squash and merge** (tiêu đề squash theo ENG-05). Sau khi merge thì xoá nhánh. Agent không tự bấm merge hay tự push khi chưa được yêu cầu.
+- Ngoại lệ duy nhất: **giai đoạn dựng repo raw** (cấu hình gốc, Hiến pháp, hướng dẫn agent, tài liệu nền, SRS), được commit thẳng lên `main` theo quyết định của chủ repo (NamhocFPT, 2026-12-03). Mỗi commit vẫn gói theo một nhóm (ENG-05). Giai đoạn này **kết thúc khi bắt đầu code FR đầu tiên**; từ đó R0-7 áp dụng đầy đủ.
 
 ---
 
@@ -135,7 +155,7 @@ Danh sách 8 lớp, luồng `green/yellow/red`, mã lỗi review, tỷ lệ lấ
 - **ENG-02 · Test:** mọi logic cổng QC, hình học, validate và export **PHẢI** có unit test chạy được trên CPU (`backend/tests`, `pipeline/tests`), gồm happy path và ít nhất một trường hợp lỗi. Không merge khi CI đỏ.
 - **ENG-03 · Lỗi:** API không trả stack trace cho client, chỉ trả HTTP status đúng kèm thông điệp ngắn.
 - **ENG-04 · Phụ thuộc:** thêm hay nâng major version thư viện thì phải được người yêu cầu đồng ý trong phiên và ghi lý do vào WORK LOG.
-- **ENG-05 · Git:** commit dạng `type(scope): mô tả`, trong đó `type` ∈ {feat, fix, docs, test, refactor, chore, perf} và **`scope` là tên folder** (`backend`, `frontend`, `pipeline`, `shared`, `docs`, `ci`, `repo`; có thể ghi chi tiết như `backend/gate-a`). Mô tả bằng tiếng Anh ASCII, ≤ 72 ký tự. Mỗi commit nên gói trong một folder; thay đổi hợp đồng chung nhiều folder thì liệt kê các folder trong thân commit. Branch đặt tên `feat/<scope>-<tên>`, `fix/<scope>-<tên>`, `docs/<tên>`; `main` luôn chạy được và chỉ nhận merge khi CI xanh. Dùng email noreply của GitHub. Agent **KHÔNG** tự commit/push nếu chưa được yêu cầu. Hướng dẫn chi tiết và chuỗi commit dựng repo raw: [`docs/git-workflow.md`](docs/git-workflow.md).
+- **ENG-05 · Git:** commit dạng `type(scope): mô tả`, trong đó `type` ∈ {feat, fix, docs, test, refactor, chore, perf} và **`scope` là tên folder** (`backend`, `frontend`, `pipeline`, `shared`, `docs`, `ci`, `repo`; có thể ghi chi tiết như `backend/gate-a`). Mô tả bằng tiếng Anh ASCII, ≤ 72 ký tự. Mỗi commit nên gói trong một folder; thay đổi hợp đồng chung nhiều folder thì liệt kê các folder trong thân commit. Nhánh đặt tên và quy trình merge theo **R0-7** (`<github-username>/<type>/<scope>-<mô-tả>`); `main` luôn chạy được. Dùng email noreply của GitHub. Agent **KHÔNG** tự commit/push nếu chưa được yêu cầu. Hướng dẫn chi tiết và chuỗi commit dựng repo raw: [`docs/git-workflow.md`](docs/git-workflow.md).
 - **ENG-06 · TODO:** chỉ để lại `TODO` khi có dòng tương ứng ở trạng thái 🚧 trong `spec.md`.
 - **ENG-07 · An toàn khi sửa Markdown tiếng Việt:** giữ UTF-8 (không BOM nếu file gốc không có BOM). Sửa theo từng mục nhỏ, không regex thay thế cả file. Không truyền tiếng Việt qua heredoc/stdin của PowerShell. Sửa xong phải kiểm tra không có ký tự lỗi (mojibake).
 
@@ -171,6 +191,7 @@ Danh sách 8 lớp, luồng `green/yellow/red`, mã lỗi review, tỷ lệ lấ
 
 ```
 R0:   [ ] Đã đọc CONSTITUTION, AGENTS/CLAUDE và spec.md của các folder liên quan
+      [ ] `git branch --show-current` là nhánh cá nhân của người yêu cầu cho đúng task, không phải `main` (R0-7)
       [ ] Không ra ngoài scope; chỗ lệch tài liệu/code đã hỏi, không tự quyết
       [ ] File không phải của người yêu cầu: đã xin phép trong phiên, ghi "Được phép bởi" + Owner vào log
       [ ] Đã kiểm định (test/lint/CI/người) và ghi bằng chứng vào cột Kiểm định

@@ -3,6 +3,7 @@
 ## 📝 CHANGELOG & REVISION HISTORY
 | Ngày | Người thực hiện | Tóm tắt thay đổi | Vị trí thay đổi |
 | :--- | :--- | :--- | :--- |
+| 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Thêm link SRS và project-context | Mục 8 |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Thêm link `docs/git-workflow.md` | Mục 8 |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Thêm mục 9 "File bảo mật cấm push" (tóm tắt SEC-03 + lệnh kiểm tra trước commit) | Mục 9 (mới) |
 | 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Viết lại theo chuẩn DOC-01: tech stack, cây thư mục kèm chức năng, giai đoạn ↔ folder, yêu cầu cài sẵn, khởi động nhanh (Windows + macOS/Linux), link README từng folder và file luật agent | Toàn bộ file |
@@ -138,6 +139,7 @@ cd frontend && npm run lint && npm run build
 
 ## 8. Tài liệu và luật cho AI agent
 
+- **Yêu cầu (SRS):** [docs/srs/](docs/srs/README.md) · **Bối cảnh cho agent:** [docs/project-context.md](docs/project-context.md)
 - Quy ước commit, branch, cấu trúc folder và cách dựng repo raw: [docs/git-workflow.md](docs/git-workflow.md)
 - Tài liệu kỹ thuật: [docs/architecture.md](docs/architecture.md) · [docs/qc-gates.md](docs/qc-gates.md) · [docs/data-model.md](docs/data-model.md) · [docs/api.md](docs/api.md) · [docs/adr/](docs/adr/)
 - **Mọi AI agent và thành viên phải đọc trước khi làm:** [CONSTITUTION.md](CONSTITUTION.md) → [AGENTS.md](AGENTS.md) → `spec.md` của folder sẽ sửa.
