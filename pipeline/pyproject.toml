@@ -1,0 +1,34 @@
+[project]
+name = "m26-pipeline"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "pillow>=10.3",
+  "pycocotools>=2.0.8",
+  "requests>=2.32",
+  "boto3>=1.34",
+]
+
+[project.optional-dependencies]
+gpu = [
+  "torch>=2.3",
+  "ultralytics>=8.2",   # YOLO-World
+  "sam2",               # pip install git+https://github.com/facebookresearch/sam2.git
+  "onnx>=1.16",         # xuất decoder SAM2 cho trình duyệt
+]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["m26_pipeline*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
