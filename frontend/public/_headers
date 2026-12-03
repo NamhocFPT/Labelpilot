@@ -1,0 +1,4 @@
+# Cloudflare Pages: bật cross-origin isolation cho decoder SAM2 (WASM threads / WebGPU)
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
