@@ -1,0 +1,177 @@
+# Git workflow — Cấu trúc folder, quy ước commit và dựng repo raw · Labelpilot
+
+## 📝 CHANGELOG & REVISION HISTORY
+| Ngày | Người thực hiện | Tóm tắt thay đổi | Vị trí thay đổi |
+| :--- | :--- | :--- | :--- |
+| 2026-12-03 | NamhocFPT (yêu cầu) · Claude agent (soạn) | Tạo file: cấu trúc folder chuẩn và nơi đặt file mới, quy ước commit (type/scope theo folder), branch, chuỗi 7 commit dựng repo raw, quy trình hằng ngày | Toàn bộ file (mới) |
+
+> Luật ràng buộc nằm ở [CONSTITUTION.md](../CONSTITUTION.md) (**STRUCT-01 → 03**, **ENG-05**, **SEC-03**). File này là hướng dẫn thao tác chi tiết; nếu hai bên mâu thuẫn thì CONSTITUTION thắng.
+
+## 1. Cấu trúc folder chuẩn (raw)
+
+```
+Labelpilot/
+├── .github/workflows/ci.yml   # CI
+├── .gitignore                 # chặn file cấm push (SEC-03)
+├── .env.example               # mẫu biến môi trường, KHÔNG có giá trị thật
+├── docker-compose.yml         # Postgres (+ API) cho dev
+├── Makefile                   # lệnh tắt
+├── README.md                  # tổng quan repo (DOC-01)
+├── CONSTITUTION.md            # Hiến pháp
+├── AGENTS.md · CLAUDE.md      # hướng dẫn AI agent
+├── docs/                      # tài liệu + ADR + git-workflow.md (file này)
+├── shared/                    # constants.json — nguồn hằng số duy nhất
+├── backend/                   # FastAPI
+│   ├── app/{api/routes, core, db, schemas, services}/
+│   ├── migrations/            # Alembic
+│   └── tests/
+├── pipeline/                  # GPU theo lô
+│   ├── m26_pipeline/
+│   ├── notebooks/
+│   └── tests/
+└── frontend/                  # React + Vite
+    ├── public/
+    └── src/{api, components, pages/<vai trò>, sam2}/
+```
+
+Mỗi folder `backend/ frontend/ pipeline/ shared/ docs/` luôn có `README.md` và `spec.md`. Folder rỗng giữ bằng `.gitkeep`.
+
+### Đặt file mới ở đâu
+
+| Loại file | Đặt tại | Không đặt tại |
+| :--- | :--- | :--- |
+| Endpoint FastAPI | `backend/app/api/routes/<tên>.py` (gắn router trong `main.py`) | trong `services/` |
+| Logic nghiệp vụ / cổng QC backend | `backend/app/services/<tên>.py` | trong route |
+| Bảng DB | `backend/app/db/models.py` + migration trong `backend/migrations/` | — |
+| Schema request/response | `backend/app/schemas/` | — |
+| Test backend / pipeline | `backend/tests/test_<tên>.py` · `pipeline/tests/test_<tên>.py` | cạnh file code |
+| Bước xử lý AI | `pipeline/m26_pipeline/<bước>.py` | `backend/` |
+| Notebook Colab/Kaggle | `pipeline/notebooks/<NN>-<tên>.ipynb` (đã xoá output) | gốc repo |
+| Trang theo vai trò | `frontend/src/pages/<admin|annotator|reviewer|dashboard>/<Tên>Page.tsx` | — |
+| Component dùng chung | `frontend/src/components/<Tên>.tsx` | trong `pages/` |
+| Gọi API | `frontend/src/api/client.ts` | `fetch` trong component |
+| Hằng số / ngưỡng / lớp | `shared/constants.json` | hard-code trong code |
+| Tài liệu / quyết định | `docs/<chủ-đề>.md` · `docs/adr/NNNN-<tên>.md` | gốc repo |
+| Ảnh, model, embedding, dump DB | **R2 / Google Drive**, không vào git (SEC-03) | bất kỳ đâu trong repo |
+
+Đặt tên: Python `snake_case.py`; component React `PascalCase.tsx`; tiện ích TS `camelCase.ts`; tài liệu `kebab-case.md`.
+
+## 2. Quy ước commit
+
+```
+<type>(<scope>): <mô tả ngắn, tiếng Anh, thể mệnh lệnh, ≤ 72 ký tự>
+
+[thân (tuỳ chọn): tiếng Việt được — vì sao thay đổi, ảnh hưởng gì]
+[Refs: spec.md / ADR liên quan]
+```
+
+**type**
+
+| type | Khi nào |
+| :--- | :--- |
+| `feat` | thêm chức năng mới |
+| `fix` | sửa lỗi |
+| `docs` | chỉ sửa tài liệu / README / spec.md |
+| `test` | thêm/sửa test, không đổi code chạy |
+| `refactor` | đổi cấu trúc code, không đổi hành vi |
+| `chore` | cấu hình, dependency, `.gitignore`, CI, script |
+| `perf` | tối ưu hiệu năng |
+
+**scope = tên folder** (bắt buộc): `backend` · `frontend` · `pipeline` · `shared` · `docs` · `ci` · `repo` (file ở gốc). Có thể ghi cụ thể hơn bằng dấu `/`: `backend/gate-a`, `pipeline/gate-c`, `frontend/annotator`.
+
+Ví dụ:
+```
+feat(backend/gate-a): load ground truth into gt_objects on upload
+fix(pipeline/gate-c): keep recovered objects out of green lane
+docs(frontend): document .env.local setup
+chore(repo): block secret files in .gitignore
+```
+
+Quy tắc:
+1. **Một commit gói trong một folder (một scope).** Ngoại lệ: thay đổi hợp đồng chung (API, `shared/constants.json`, định dạng mask/embedding) có thể sửa nhiều folder trong một commit, khi đó scope ghi folder gốc của thay đổi và thân commit liệt kê các folder bị kéo theo.
+2. Mô tả bằng **tiếng Anh ASCII**, vì tiếng Việt có dấu trong `-m` dễ lỗi font trên PowerShell 5. Thân commit dùng tiếng Việt được.
+3. Commit kèm cập nhật `spec.md` (WORK LOG) của folder đó (R0-4), không tách thành commit riêng.
+4. Email tác giả dùng noreply GitHub. Không commit file trong SEC-03; kiểm tra bằng `git diff --cached --name-only` trước mỗi commit.
+
+## 3. Branch
+
+| Branch | Dùng cho |
+| :--- | :--- |
+| `main` | luôn chạy được, CI xanh |
+| `feat/<scope>-<tên>` | chức năng mới, ví dụ `feat/backend-gate-a-gt` |
+| `fix/<scope>-<tên>` | sửa lỗi |
+| `docs/<tên>` | chỉ tài liệu |
+
+Làm trên branch, mở PR vào `main`, CI xanh rồi mới merge. Agent không tự push hay merge khi chưa được yêu cầu (ENG-05).
+
+## 4. Dựng repo raw lần đầu (chuỗi 7 commit)
+
+Chỉ làm khi repo **chưa push lần nào** (lệnh `git branch -r` trả về rỗng). Các lệnh dưới đây dựng lại lịch sử thành 7 commit, mỗi commit một phần của repo. File trên đĩa giữ nguyên, chỉ thay commit.
+
+| # | Commit | Nội dung |
+| :--- | :--- | :--- |
+| 1 | `chore(repo): add root config, env template, docker compose and CI` | `.gitignore`, `.env.example`, `docker-compose.yml`, `Makefile`, `.github/` |
+| 2 | `docs(repo): add constitution, agent guide and repo README` | `CONSTITUTION.md`, `AGENTS.md`, `CLAUDE.md`, `README.md` |
+| 3 | `docs(docs): add architecture, QC gates, data model, API, ADR 0001, git workflow` | `docs/` |
+| 4 | `feat(shared): add shared constants (classes, lanes, review codes, QC thresholds)` | `shared/` |
+| 5 | `feat(backend): scaffold FastAPI (batches, gate A, queue, gate D, COCO export)` | `backend/` |
+| 6 | `feat(pipeline): scaffold GPU pipeline (YOLO-World, gate B, SAM2, gate C, shards)` | `pipeline/` |
+| 7 | `feat(frontend): scaffold React + Vite app (4 role pages, SAM2 ONNX decoder)` | `frontend/` |
+
+Windows PowerShell, chạy **từ thư mục gốc repo**:
+```powershell
+git branch -r                       # phải rỗng (chưa push)
+git branch backup-scaffold          # giữ bản cũ phòng khi cần quay lại
+git update-ref -d HEAD              # bỏ commit cũ; file trên đĩa KHÔNG đổi
+git read-tree --empty               # làm trống index (chỉ index, không đụng file) để .gitignore mới có hiệu lực
+
+git add .gitignore .env.example docker-compose.yml Makefile .github
+git commit -m "chore(repo): add root config, env template, docker compose and CI"
+
+git add CONSTITUTION.md AGENTS.md CLAUDE.md README.md
+git commit -m "docs(repo): add constitution, agent guide and repo README"
+
+git add docs
+git commit -m "docs(docs): add architecture, QC gates, data model, API, ADR 0001, git workflow"
+
+git add shared
+git commit -m "feat(shared): add shared constants (classes, lanes, review codes, QC thresholds)"
+
+git add backend
+git commit -m "feat(backend): scaffold FastAPI (batches, gate A, queue, gate D, COCO export)"
+
+git add pipeline
+git commit -m "feat(pipeline): scaffold GPU pipeline (YOLO-World, gate B, SAM2, gate C, shards)"
+
+git add frontend
+git commit -m "feat(frontend): scaffold React + Vite app (4 role pages, SAM2 ONNX decoder)"
+```
+
+> Đã chạy thử toàn bộ chuỗi này trên bản sao repo ngày 2026-12-03: ra 7 commit (5 · 4 · 9 · 3 · 29 · 17 · 19 file, tổng 86), `git status` rỗng, không có file nào thuộc SEC-03, file trên đĩa không đổi.
+
+Kiểm tra trước khi push:
+```powershell
+git status --short                  # phải rỗng: không còn file nào chưa commit
+git log --oneline                   # đúng 7 commit
+git ls-files | Select-String '\.env$|\.env\.local|tsbuildinfo|\.pem$|\.key$|kaggle|credentials|\.pt$|\.onnx$|\.npy$'   # phải rỗng
+```
+Đẩy lên GitHub, rồi xoá branch dự phòng:
+```powershell
+git push -u origin main
+git branch -D backup-scaffold
+```
+macOS/Linux: dùng đúng các lệnh `git` ở trên, riêng lệnh kiểm tra thay bằng `git ls-files | grep -E '…'`.
+
+## 5. Quy trình hằng ngày
+
+```powershell
+git switch main; git pull
+git switch -c feat/backend-gate-a-gt
+# ... sửa code + test + cập nhật backend/spec.md (WORK LOG) + README nếu cần (DOC-05)
+git status
+git diff --cached --name-only       # đối chiếu SEC-03
+git add backend
+git commit -m "feat(backend/gate-a): load ground truth into gt_objects on upload"
+git push -u origin feat/backend-gate-a-gt
+# mở Pull Request vào main → CI xanh → merge
+```
