@@ -1,0 +1,22 @@
+{
+  "classes": ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle"],
+  "small_object_area_px": 1024,
+  "lanes": ["green", "yellow", "red"],
+  "review_sampling": { "red": 1.0, "yellow": 0.2, "green": 0.05, "gold": 0.05 },
+  "review_error_codes": {
+    "missing_region": "Thiếu vùng",
+    "extra_region": "Thừa vùng",
+    "wrong_class": "Sai lớp",
+    "missed_object": "Bỏ sót object",
+    "merge_split": "Gộp/tách sai"
+  },
+  "object_sources": ["detected", "recovered", "manual"],
+  "thresholds": {
+    "gate_b_recovered_max_iou": 0.5,
+    "gate_c_max_point_rounds": 3,
+    "gate_d_pass_iou": 0.9,
+    "gate_d_pass_iou_small_or_occluded": 0.8,
+    "green_error_rate_max": 0.05
+  },
+  "_note": "Ngưỡng là giá trị khởi đầu, hiệu chỉnh trên tập val có ground truth."
+}
